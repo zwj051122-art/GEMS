@@ -48,7 +48,7 @@ extern "C" __global__ void fused(const int* lp, const int* li, const double* lv,
 """)
 
 
-def coordinates(local, coupled, host_x, direction):
+def coordinates(local, coupled, host_x, direction, blocks=64):
     transpose = direction == "ATx"
     combined = sparse.vstack((local, coupled), format="csr")
     if transpose:
@@ -68,7 +68,7 @@ def coordinates(local, coupled, host_x, direction):
     y1, y2 = (out, out) if transpose else (out[:left_rows], out[left_rows:])
     if not transpose:
         # Match the B1 local one-kernel path, with its fixed eight entries per row.
-        local_batch = next(fn for name, fn, _ in layouts(local, host_x, 64, 8, True, False)
+        local_batch = next(fn for name, fn, _ in layouts(local, host_x, blocks, 8, True, False)
                            if name == "block_csr")
 
     def c2_original():

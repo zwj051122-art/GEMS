@@ -51,6 +51,10 @@ int main(int argc, char **argv) {
     params.presolve = defaults;
     params.active_set_boost = defaults;
     if (disable_pc) params.has_pock_chambolle_alpha = false;
+    if (const char *value = std::getenv("GEMS_SC1_GEO")) params.geometric_mean_iterations = std::atoi(value);
+    if (const char *value = std::getenv("GEMS_SC1_RUIZ")) params.l_inf_ruiz_iterations = std::atoi(value);
+    if (const char *value = std::getenv("GEMS_SC1_ALPHA")) params.pock_chambolle_alpha = std::atof(value);
+    if (const char *value = std::getenv("GEMS_SC1_ZERO_TOL")) params.matrix_zero_tol = std::atof(value);
     params.optimality_norm = NORM_TYPE_L_INF;
     params.termination_criteria.eps_optimal_relative = 1e-8;
     params.termination_criteria.eps_feasible_relative = 1e-8;

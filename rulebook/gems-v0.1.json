@@ -1,0 +1,76 @@
+{
+  "name": "GEMS Rulebook",
+  "version": "0.1",
+  "entries": [
+    {
+      "rule_id": "GEMS-SC1",
+      "dimension": "spectral",
+      "structure": "Pock–Chambolle row and column normalization",
+      "preconditions": [
+        "The actual solver applied PC with alpha equal to 1.",
+        "Every occupied row and column has a finite positive absolute coefficient sum.",
+        "The actual normalization denominator is at least the square root of that sum."
+      ],
+      "recognition": "Check actual post-presolve solver state, then propagate edge-sign parity on the row/column bipartite graph.",
+      "certificate": "Spectral norm at most 1. Equality follows if the sign graph is balanced and no occupied denominator was clamped.",
+      "action": "Use initial step 0.998 when the required bound or equality certificate is available.",
+      "gpu_implementation": "Validate PC sums on the device and skip the initial estimator when the guard passes.",
+      "fallback": "Use the upstream power iteration if the required certificate is unavailable.",
+      "verification": [
+        "original_primal_feasibility",
+        "original_dual_stationarity",
+        "original_primal_dual_gap"
+      ],
+      "evidence": "GEMS-III SC1 captured CSR before and after PC, including conflict, clamp, empty and noneligible cases."
+    },
+    {
+      "rule_id": "GEMS-B3",
+      "dimension": "computational",
+      "structure": "LP with declared contiguous equal-sized column blocks and crossing constraint rows",
+      "preconditions": [
+        "A contiguous column partition has been supplied.",
+        "Calibration matches GPU, problem dimensions and kernel configuration."
+      ],
+      "recognition": "Detect rows whose nonzero columns span blocks. Measure concentration, column coverage, row fan-out and normalized span.",
+      "certificate": "Split and fused matrix products sum the same sets of terms for Ax and the transpose product.",
+      "action": "Use the held-out comparison to nominate candidates for further measurement; verify any performance selection on the target.",
+      "gpu_implementation": "Compare library CSR, split CSR products, direct writes and fused local/coordination products.",
+      "fallback": "Library CSR.",
+      "verification": [
+        "matched_matrix_products",
+        "original_primal_feasibility",
+        "original_primal_dual_gap"
+      ],
+      "evidence": "GEMS-III B3 matched-ratio topology sweep, separate K sweep and a fresh-seed held-out ratio."
+    },
+    {
+      "rule_id": "GEMS-R3",
+      "dimension": "algebraic_spectral_computational",
+      "structure": "Bounded minimization LP with a unit-prefix cumulative matrix or its exact auxiliary recurrence",
+      "preconditions": [
+        "The canonical row/column ordering and all unit-prefix or recurrence coefficients are verified.",
+        "Costs, variable bounds and cumulative bounds permit the exact auxiliary-variable map.",
+        "The target is a Tesla V100 PCIe 32 GiB in the tested size range."
+      ],
+      "recognition": "Verify the matrix entries and bounds directly from the MPS model.",
+      "certificate": "z_t equals the cumulative sum of x, with z_0=0. Return row prices and reduced costs to the original representation.",
+      "action": "Choose recurrence CSR with the guarded SC1 sign certificate for the tested family and hardware.",
+      "gpu_implementation": "Use Scan for explicit-prefix products; use CSR for recurrence products.",
+      "fallback": "Original representation, library CSR, and upstream power iteration after recognition rejection or original-model verification failure.",
+      "verification": [
+        "model_and_dual_recovery",
+        "original_primal_feasibility",
+        "original_dual_stationarity",
+        "original_primal_dual_gap"
+      ],
+      "policy": {
+        "hardware_token": "Tesla V100-PCIE-32GB",
+        "periods_min": 64,
+        "periods_max": 4096,
+        "selected": "recurrence_csr_sc1_sign_certificate",
+        "fallback": "original_csr_power_iteration"
+      },
+      "evidence": "GEMS-III R3 held-out problem seeds, canonical-negative control and repeated 4096-period measurements."
+    }
+  ]
+}
