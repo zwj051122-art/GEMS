@@ -37,6 +37,8 @@ python experiments/gems_s1/run_s1.py --probe /tmp/gems-native-s1 --output medium
 python experiments/gems_s1/run_s1.py --probe /tmp/gems-native-s1 --output large \
   --periods 2048 4096 --profiles isolated --cold 1 --warm 1 --warmups 0 --limit 25
 python experiments/gems_s1/summarize.py main medium large --output summary
+python experiments/gems_s1/retry_large.py --probe /tmp/gems-native-s1 \
+  --existing large --output long-limit --limit 90
 ```
 
 `check_spectrum.py` independently reconstructs PC scaling from the captured before-PC CSR and checks it against the estimator input. It computes the two leading singular values from the row Gram matrix by a symmetric tridiagonal solver or by a matrix-free Lanczos calculation. The CSV includes the eigensolver residual and offline CPU time. The native logs retain full-precision primal and dual solutions, reduced costs, and solver telemetry. Mode B is an attribution control and excludes the offline eigensolve from runtime comparisons. [cuPDLPx step size](https://mit-lu-lab.github.io/cuPDLPx/algorithm/step-size.html) · [cuPDLPx preconditioning](https://mit-lu-lab.github.io/cuPDLPx/algorithm/preconditioning.html)
