@@ -51,6 +51,7 @@ cmake --build ../cuPDLPx-layout/build --parallel
 curl -fL -o gapa.txt https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/gapa.txt
 python experiments/gems_stage2/followup.py --cupdlpx ../cuPDLPx/build/cupdlpx \
   --layout-cli ../cuPDLPx-layout/build/cupdlpx --gap gapa.txt --output followup
+python experiments/gems_stage2/check_gap_structure.py followup --output gap_structure.csv
 ```
 
 The coupled sweep measures a full CSR product and a split product comprising a local GPU batch and a capacity-style coordination SpMV. The hybrid variant copies the decision vector to the CPU and the coordination result back to the GPU. The capped, signed full LP solve continues to use the coupled matrix with both halves of its constraints. GAP measures simplex projection as a GPU operation and solves the complete LP with the existing backends. Capacity feasibility is checked separately after a projection. [OR-Library GAP data description](https://people.brunel.ac.uk/~mastjjb/jeb/orlib/gapinfo.html)
