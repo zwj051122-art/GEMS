@@ -1,5 +1,7 @@
 # GEMS Rulebook v0.1
 
+[Rulebook v0.2](GEMS-IV.md) · [研究成果索引](../RESEARCH.md)
+
 [机器可读规则](gems-v0.1.json) · [复现实验](../experiments/gems_iii/README.md)
 
 GEMS 用代数结构（A）判断哪些 LP 表达等价，用谱结构（S）选取可验证的初始化，用计算结构（C）决定在目标 GPU 上如何执行算子。数学规则决定候选是否合法，实测数据决定硬件上的性能选择。自动组合由 [R3 入口](../experiments/gems_iii/r3.py)读取版本化规则。

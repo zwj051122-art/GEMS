@@ -1,0 +1,76 @@
+{
+  "name": "GEMS Rulebook",
+  "version": "0.2",
+  "entries": [
+    {
+      "rule_id": "GEMS-SC1",
+      "dimension": "spectral",
+      "structure": "Pock–Chambolle normalized constraint matrix",
+      "definition": "For actual pre-PC matrix M, r_i and c_j are row and column absolute sums. The normalized operator is D_d^-1 M D_e^-1.",
+      "recognition": "Check the sign-parity graph for the equality candidate. Recheck PC enablement, alpha and clamp flags on the actual solver operator after all algebraic transforms.",
+      "preconditions": ["Finite positive occupied sums", "PC alpha equals one", "Actual occupied denominators d_i >= sqrt(r_i) and e_j >= sqrt(c_j)"],
+      "certificate": "Weighted Cauchy–Schwarz gives norm <= 1. Equality follows if the sign graph is balanced and all occupied rows and columns are unclamped.",
+      "gpu_implementation": "cuPDLPx checks the actual row/column reduction and chooses the 0.998 initial step only when the requested certificate passes.",
+      "action": "Use the signed equality initializer or the analytic PC upper bound under their runtime guards.",
+      "fallback": "Original spectral power iteration; record the initializer path.",
+      "verification": ["actual_normalization_guard", "native_initializer_path", "original_primal_dual_quality"]
+    },
+    {
+      "rule_id": "GEMS-B3",
+      "dimension": "computational",
+      "structure": "Local rows and crossing rows relative to a known column partition",
+      "definition": "A row crosses if support touches at least two of the declared equal contiguous column blocks.",
+      "recognition": "Inspect exact column support and compute crossing NNZ, participation, fan-out, span and column locality. Build a row map from local and crossing sets.",
+      "preconditions": ["Valid equal-width contiguous partition", "Nonempty local and crossing groups", "Exact row permutation and backend telemetry", "Benchmark target data before making a performance choice"],
+      "certificate": "Orthogonal row permutation preserves LP feasibility and objective. Split forward products concatenate, transpose products add, and inverse row permutation restores dual prices.",
+      "gpu_implementation": "Execute stock library CSR or an instrumented split, direct or fused coordination kernel with the verified row boundary.",
+      "action": "Propose the target-specific fused layout with guard; compare against stock CSR.",
+      "fallback": "Stock CSR on the original ordering; cross-geometry measurements stay separately identified.",
+      "verification": ["crossing_rows_from_matrix", "row_permutation_bijection", "native_backend_telemetry", "original_primal_dual_quality"]
+    },
+    {
+      "rule_id": "GEMS-R3",
+      "dimension": "algebraic_computational",
+      "structure": "Exact unit-prefix components and first differences",
+      "definition": "A finite-bounded unit prefix P has one entry P_ij=1 when j<=i. Its first-difference inverse D satisfies DP=I. Recurrence columns use [-I,D], zero equality RHS and zero cost for auxiliary inventory.",
+      "recognition": "Identify explicit row/column order by unique degree sequence, or identify recurrence order by its directed unit path and unique signed pivots. Verify the exact ordered matrix and affine data in each connected component.",
+      "preconditions": ["Exact unit coefficients and support", "A complete path per component", "Finite variable and inventory bounds", "All row and column recovery maps cover the LP"],
+      "certificate": "Append z=P x and impose D z=x. Transfer row bounds to z, keep x bounds and its objective, and map duals by y_exp=-D^T y_rec. Compare both rule orders up to verified permutations.",
+      "gpu_implementation": "Use CSR for the recurrence; use the current Scan backend on canonical single-component explicit prefixes; apply any SC1 test after transformation.",
+      "action": "Generate original and certified recurrence routes and offer compatible computational backends to the execution policy.",
+      "fallback": "Solve the original LP when detection, candidate construction or original-model validation fails.",
+      "verification": ["exact_canonical_matrix", "permutation_to_original", "original_primal_dual_quality"]
+    },
+    {
+      "rule_id": "GEMS-NET1",
+      "dimension": "algebraic",
+      "structure": "Multiple flow incidence components with shared linear capacity rows",
+      "definition": "Each supported flow variable enters one conservation row with +1, one with -1, and one common capacity row with +1.",
+      "recognition": "Extract signed equality-row incidence, recover connected commodities from graph support, and verify one occurrence per capacity and commodity and exact zero supply sum per commodity.",
+      "preconditions": ["Two or more nonempty commodity components", "Exact signed unit incidence and capacity pattern", "Conservation RHS sums to zero within each identified component"],
+      "certificate": "The signed sum of all conservation rows in a connected commodity is zero. Each removed equation follows from the retained equations when the component RHS sums to zero.",
+      "gpu_implementation": "Rebuild compact CSR with one fewer conservation row per commodity; test the standard cuPDLPx operator and supported coordination layouts independently.",
+      "action": "Offer the reduced conservation model as a candidate.",
+      "fallback": "Retain every original conservation row when any component check fails.",
+      "verification": ["incidence_column_check", "exact_component_supply_balance", "zero_extension_of_dual", "original_primal_dual_quality"]
+    },
+    {
+      "rule_id": "GEMS-NA1",
+      "dimension": "algebraic",
+      "structure": "Finite-bound scenario copy groups connected by equality trees",
+      "definition": "A zero-RHS copy equation x_i-x_j=0 links matching decisions in distinct scenario components. An equality forest connects each supported copy group.",
+      "recognition": "Detect exact signed unit copy equalities, verify the scenario groups after deleting them, and check forest cardinality and occupancy per scenario.",
+      "preconditions": ["Exact unit difference equalities", "Forest connecting one decision per scenario", "Finite and nonempty intersections of original variable bounds"],
+      "certificate": "Substitution maps each merged variable to all its copies. Sum objective coefficients, intersect bounds and recover dual prices by routing stationarity residuals along tree edges.",
+      "gpu_implementation": "Represent the reduced operator by CSR after structural substitution; retain original CSR as a timed control.",
+      "action": "Offer a verified copy-substituted candidate to the execution policy.",
+      "fallback": "Keep original copies and equality rows if the forest or bounds guards fail.",
+      "verification": ["exact_copy_equalities", "scenario_components_and_forest", "bound_intersection", "original_primal_dual_quality"]
+    }
+  ],
+  "conflicts": [
+    {"rules": ["GEMS-R3", "GEMS-B3"], "condition": "A recurrence replaces original column and row coordinates", "resolution": "Regenerate partitions on the transformed model. Compare both orders only with verified maps."},
+    {"rules": ["GEMS-R3"], "condition": "A Scan backend is proposed for a recurrence or for multiple unassembled prefixes", "resolution": "Use recurrence CSR. The available Scan kernel accepts one exact explicit prefix."},
+    {"rules": ["GEMS-SC1", "GEMS-R3", "GEMS-NET1", "GEMS-NA1"], "condition": "Any transformation changes the actual operator", "resolution": "Evaluate spectral certificates only after transformation and scaling."}
+  ]
+}
