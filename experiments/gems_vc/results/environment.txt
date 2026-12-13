@@ -1,0 +1,17 @@
+2026-12-13T12:48:41+00:00
+Linux 6.8.0-139-generic x86_64 GNU/Linux
+name, driver_version, memory.total [MiB]
+Tesla V100-PCIE-32GB, 575.57.08, 32768 MiB
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Tue_May_27_02:21:03_PDT_2025
+Cuda compilation tools, release 12.9, V12.9.86
+Build cuda_12.9.r12.9/compiler.36037853_0
+3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0] 1.17.1 2.4.6 1.16.1
+cuPDLPx 0.4.1; CUDA arch 70; FP64; UUID and host paths omitted in the data export.
+2b9a359f70e8e4de966c63b9e5b0cca6cce118d67f11eaf5a9d1ed570003aecc  c1/original.mps
+52f45ad3073dfef9bae2b06633f31a4006604cbe9fb7e2fb8bd0d43cc7e29ebc  c1/NA1.mps
+a943eeb0b17a55d3f6651faf1bb11eaa342bd999fe583df3d570487d77218c2f  c1-native
+c8317f5944bed9f737e9c8428986f60f5da67240e407bd471630fd42ce63470e  cadence-native
+df1bac3aea399b0cdbfd76a3c858840d5ef23ed20cf39a7747286a37387d0443  source/src/solver.cu
+1b35a1a01cbc244ddd1b65bd680ff7c8655f3826190209cdd1059c209c04bddd  cadence-source/src/solver.cu

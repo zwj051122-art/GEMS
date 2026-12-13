@@ -1,0 +1,44 @@
+{
+  "original_shape": [
+    288,
+    320
+  ],
+  "reduced_shape": [
+    160,
+    192
+  ],
+  "rank_ties": 128,
+  "tied_rows": 128,
+  "group_size_histogram": {
+    "1": 160,
+    "5": 32
+  },
+  "embedding_norm_min": 1.0,
+  "embedding_norm_max": 2.23606797749979,
+  "scaled_pullback_diag_min": 1.0158926692191466,
+  "scaled_pullback_diag_max": 3.262561651921087,
+  "scaled_pullback_condition": 3.2115219951619642,
+  "scaled_local_dual_factor_min": 1.0505028617709475,
+  "scaled_local_dual_factor_max": 1.1249867138820897,
+  "exact_tie_error": 0.0,
+  "left_inverse_error": 0.0,
+  "projection_idempotence_error": 2.7755575615628914e-17,
+  "projection_symmetry_error": 0.0,
+  "projected_box_disagreement_max": 1.1554954397383366,
+  "weighted_projection_difference_max": 1.828856657580754,
+  "local_activity_error": 0.0,
+  "cost_map_error": 0.0,
+  "dual_map_checks": 66,
+  "max_kkt_error": 4.440892098500626e-16,
+  "max_rc_map_error": 4.440892098500626e-16,
+  "max_dual_keep_error": 0.0,
+  "max_ties_error": 0.0,
+  "original_scaling": {
+    "bound": 0.03940062674063051,
+    "objective": 0.2990525963416302
+  },
+  "merged_scaling": {
+    "bound": 0.03909121931325296,
+    "objective": 0.27755802605270874
+  }
+}
